@@ -1,1 +1,36 @@
+name: Build Lumia 950 XL All-In-One APK
 
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Extract Android project
+        run: unzip -q lumia950xl-all-in-one-launcher.zip -d source
+      - name: Build debug APK
+        run: gradle -p source/Lumia950XLLauncher assembleDebug --no-daemon
+      - name: Stage APK artifact
+        run: |
+          mkdir -p APK_OUTPUT
+          cp source/Lumia950XLLauncher/app/build/outputs/apk/debug/app-debug.apk APK_OUTPUT/Lumia950XL-AllInOne-v2.0.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lumia950XL-AllInOne-APK
+          path: APK_OUTPUT/Lumia950XL-AllInOne-v2.0.apk
+          if-no-files-found: error
